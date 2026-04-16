@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petrobras AR - Login QR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔒 Petrobras AR</h1>
+      <p>Escaneie o QR Code</p>
+    </header>
+
+    <div id="scanner">
+      <video id="video" autoplay muted playsinline></video>
+      <div class="scanner-frame"></div>
+      <div id="status">Posicione o QR</div>
+    </div>
+
+    <!-- QRs de teste (Admin) -->
+    <div class="admin-qrs">
+      <h3>🔧 QRs de Teste:</h3>
+      <div class="qr-buttons">
+        <button onclick="setTestQR('123')">João - Engenheiro</button>
+        <button onclick="setTestQR('456')">Maria - Analista</button>
+        <button onclick="setTestQR('789')">Carlos - Gerente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const status = document.getElementById('status');
+
+    // Iniciar câmera
+    navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } } 
+    }).then(stream => {
+      video.srcObject = stream;
+      video.play();
+      tick();
+    });
+
+    function tick() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        
+        if (code) {
+          login(code.data);
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // QRs de teste (simulam tokens)
+    const USERS = {
+      '123': { name: 'João Silva', cargo: 'Engenheiro Sênior', nivel: 'alto' },
+      '456': { name: 'Maria Santos', cargo: 'Analista Júnior', nivel: 'baixo' },
+      '789': { name: 'Carlos Oliveira', cargo: 'Gerente de Operações', nivel: 'alto' }
+    };
+
+    function setTestQR(userId) {
+      login(userId);
+    }
+
+    function login(token) {
+      const user = USERS[token];
+      if (!user) {
+        status.textContent = '❌ Usuário inválido';
+        setTimeout(() => status.textContent = 'Posicione o QR', 2000);
+        return;
+      }
+
+      // Salvar no localStorage
+      localStorage.setItem('petrobras_user', JSON.stringify(user));
+      status.textContent = `✅ ${user.name} logado!`; // Com crases
+      
+      // Redirecionar
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

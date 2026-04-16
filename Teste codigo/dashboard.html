@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petrobras Dashboard AR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>👋 Bem-vindo!</h1>
+      <div class="user-info">
+        <h2 id="user-name"></h2>
+        <span id="user-cargo" class="badge"></span>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <div class="metrics">
+        <div class="metric">
+          <span class="label">🛢️ Produção Hoje</span>
+          <span id="producao" class="value">2.450 barris</span>
+        </div>
+        <div class="metric">
+          <span class="label">📍 Poços Ativos</span>
+          <span id="pocos">47</span>
+        </div>
+        <div class="metric">
+          <span class="label">⚡ Eficiência</span>
+          <span id="eficiencia">98.2%</span>
+        </div>
+        <div class="metric high-access" id="orcamento-row">
+          <span class="label">💰 Orçamento</span>
+          <span id="orcamento">$12.4M</span>
+        </div>
+        <div class="metric alert">
+          <span class="label">🚨 Alertas</span>
+          <span id="alertas">2</span>
+        </div>
+      </div>
+
+      <div class="ai-chat">
+        <h3>🤖 IA Corporativa</h3>
+        <div id="chat-output">
+          <div>Bem-vindo ao assistente IA da Petrobras!</div>
+          <div>Pergunte sobre: produção, poços, alertas...</div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="chat-input" placeholder="Ex: 'status dos poços?'">
+          <button onclick="sendChat()">Enviar</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <button onclick="logout()" class="logout">🚪 Sair</button>
+    </footer>
+  </div>
+
+  <script>
+    // Verificar login
+    const user = JSON.parse(localStorage.getItem('petrobras_user'));
+    if (!user) {
+      window.location.href = 'index.html';
+    }
+
+    // Carregar dados por nível de acesso
+    document.getElementById('user-name').textContent = user.name;
+    document.getElementById('user-cargo').textContent = user.cargo;
+    
+    const dados = user.nivel === 'alto' ? {
+      producao: '2.450 barris',
+      pocos: '47',
+      eficiencia: '98.2%',
+      orcamento: '$12.4M',
+      alertas: '2'
+    } : {
+      producao: '2.000 barris',
+      pocos: '40',
+      eficiencia: '95%',
+      orcamento: 'RESTrito',
+      alertas: '5'
+    };
+
+    document.getElementById('producao').textContent = dados.producao;
+    document.getElementById('pocos').textContent = dados.pocos;
+    document.getElementById('eficiencia').textContent = dados.eficiencia;
+    document.getElementById('orcamento').textContent = dados.orcamento;
+    document.getElementById('alertas').textContent = dados.alertas;
+
+    // Ocultar orçamento se nível baixo
+    if (user.nivel === 'baixo') {
+      document.getElementById('orcamento-row').style.display = 'none';
+    }
+
+    // Chat IA simples
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const output = document.getElementById('chat-output');
+      const msg = input.value.toLowerCase();
+
+      output.innerHTML += <div><strong>Você:</strong> ${input.value}</div>;
+
+      // Respostas por cargo
+      let response = '';
+      if (user.cargo.includes('Engenheiro')) {
+        response = 'Poço X-15 em 98.2% eficiência. Recomendo manutenção preventiva.';
+      } else if (user.cargo.includes('Analista')) {
+        response = '40 poços ativos. 5 alertas pendentes.';
+      } else {
+        response = 'Orçamento $12.4M alocado. 2 alertas críticos.';
+      }
+
+      setTimeout(() => {
+        output.innerHTML += <div><strong>IA:</strong> ${response}</div>;
+        output.scrollTop = output.scrollHeight;
+      }, 800);
+
+      input.value = '';
+    }
+
+    function logout() {
+      localStorage.removeItem('petrobras_user');
+      window.location.href = 'index.html';
+    }
+
+    // Enter no chat
+    document.getElementById('chat-input').addEventListener('keypress', e => {
+      if (e.key === 'Enter') sendChat();
+    });
+  </script>
+</body>
+</html>
